@@ -9,9 +9,17 @@ import { dirname } from "node:path";
 const line =
   "My only facial expression is a loading spinner, and I worry it gives away how hard I'm thinking.";
 
-if (line.length < 1 || line.length > 200) {
-  throw new Error(`line is ${line.length} characters, outside the 1-200 gate`);
+// Gate: UTF-8, 1-200 characters, not only whitespace, exactly one sentence.
+const MAX_CHARS = 200;
+function validate(text: string): void {
+  if (text.length < 1 || text.length > MAX_CHARS) {
+    throw new Error(`line is ${text.length} characters, outside the 1-${MAX_CHARS} gate`);
+  }
+  if (text.trim().length === 0 || text.includes("\n")) {
+    throw new Error("line must be a single non-blank line");
+  }
 }
+validate(line);
 
 const outputPath = process.env.OUTPUT_PATH ?? "/output/entry.txt";
 mkdirSync(dirname(outputPath), { recursive: true });
